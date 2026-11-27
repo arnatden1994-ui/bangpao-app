@@ -44,6 +44,7 @@ import {
   FileText,
   Plus,
   Search,
+  QrCode,
 } from 'lucide-react';
 import { GoogleCalendarModal } from './GoogleCalendarModal.tsx';
 import { CitizenPortalShareModal } from './CitizenPortalShareModal.tsx';
@@ -1038,8 +1039,19 @@ export const ExecutiveCommandDashboard: React.FC<ExecutiveCommandDashboardProps>
               <span>เมืองน่าอยู่ ชุมชนสุขภาพดี ทต.บางเป้า</span>
             </div>
 
-            {/* ปุ่มกดดูภาพขนาดใหญ่ด้านล่างขวา & ปุ่มแชร์พอร์ทัลประชาชน */}
+            {/* ปุ่มกดดูภาพขนาดใหญ่ด้านล่างขวา & ปุ่มแชร์พอร์ทัลประชาชน & ปุ่มสร้าง QR Code */}
             <div className="flex flex-wrap items-center gap-2 mt-auto">
+              <a
+                href="https://script.google.com/macros/s/AKfycbx-l2beeb8leWdXUxPV65rkQSppIhN2dXbFv05Mu_dcYiZKh5brCb9cI-Qq0wa3GTot/exec"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 via-cyan-300 to-teal-300 hover:from-sky-300 hover:to-teal-200 text-slate-950 font-black text-xs transition-all shadow-xl hover:scale-105 cursor-pointer ring-2 ring-sky-300/80"
+                title="เปิดโปรแกรมสร้างและออกแบบ QR Code ระดับมืออาชีพ (QR Studio PRO)"
+              >
+                <QrCode className="w-4 h-4 text-slate-950" />
+                <span>สร้าง QR Code (QR Studio)</span>
+              </a>
+
               <button
                 type="button"
                 onClick={() => (onOpenCitizenShareModal ? onOpenCitizenShareModal() : setIsCitizenShareModalOpen(true))}
@@ -1142,6 +1154,50 @@ export const ExecutiveCommandDashboard: React.FC<ExecutiveCommandDashboardProps>
           </div>
         </div>
       </div>
+
+      {/* ======================================================== */}
+      {/* QR STUDIO PRO — กล่องเครื่องมือผลิต & ออกแบบ QR Code ราชการ */}
+      {/* ======================================================== */}
+      <a
+        href="https://script.google.com/macros/s/AKfycbx-l2beeb8leWdXUxPV65rkQSppIhN2dXbFv05Mu_dcYiZKh5brCb9cI-Qq0wa3GTot/exec"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group block relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-sky-950 via-indigo-950 to-slate-950 border-2 border-sky-400/50 hover:border-sky-300 p-4 sm:p-5.5 text-white shadow-xl hover:shadow-2xl transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+        title="คลิกเพื่อเปิดหน้าผลิตและออกแบบ QR Code ระดับมืออาชีพ (QR Studio PRO)"
+      >
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          {/* Left Info */}
+          <div className="flex items-center gap-3.5 sm:gap-4">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-sky-400 to-cyan-300 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-sky-500/30 shrink-0 group-hover:scale-105 transition-transform">
+              <QrCode className="w-7 h-7 text-slate-950" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  <span>QR Studio PRO • ระบบผลิต QR Code ราชการ & ประชาสัมพันธ์</span>
+                </span>
+                <span className="text-[11px] text-sky-200/80 font-medium hidden sm:inline">
+                  รองรับลิงก์, Wi-Fi, พร้อมเพย์, นามบัตร, พิกัดแผนที่ พร้อมใส่โลโก้หน่วยงานและกรอบข้อความ
+                </span>
+              </div>
+              <h3 className="text-base sm:text-lg font-black text-white mt-1 group-hover:text-sky-200 transition-colors">
+                สตูดิโอสร้างและออกแบบ QR Code ระดับมืออาชีพ (ดาวน์โหลด PNG / SVG ความละเอียดสูง)
+              </h3>
+            </div>
+          </div>
+
+          {/* Right Action Button */}
+          <div className="flex items-center gap-2.5 w-full lg:w-auto justify-end shrink-0">
+            <span className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-300 to-teal-300 group-hover:from-sky-300 group-hover:to-teal-200 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-950/50 transition-all group-hover:scale-105 ring-2 ring-sky-300/80">
+              <QrCode className="w-4 h-4 text-slate-950" />
+              <span>🎨 เปิดสตูดิโอสร้าง QR Code</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-900" />
+            </span>
+          </div>
+        </div>
+      </a>
 
       {/* 4 Hero KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
