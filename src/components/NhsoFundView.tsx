@@ -182,9 +182,27 @@ export const NhsoFundView: React.FC<NhsoFundViewProps> = ({
         if (aiG0 && enrichedGroups) {
           enrichedGroups = enrichedGroups.map((g, idx) => {
             if (idx > 0) return g;
+            const existingLineCat =
+              (g.budgetLines || [])
+                .map((l) => (l.activityCategory || '').trim())
+                .find(Boolean) || '';
+            const resolvedActivityName =
+              g.activityName?.trim() || existingLineCat || aiG0.activityName;
+            const distinctCats = new Set(
+              (g.budgetLines || [])
+                .map((l) => (l.activityCategory || '').trim())
+                .filter(Boolean)
+            );
+            const syncedBudgetLines =
+              resolvedActivityName && distinctCats.size <= 1
+                ? (g.budgetLines || []).map((l) => ({
+                    ...l,
+                    activityCategory: resolvedActivityName,
+                  }))
+                : g.budgetLines;
             return {
               ...g,
-              activityName: g.activityName?.trim() || aiG0.activityName,
+              activityName: resolvedActivityName,
               activities: g.activities?.trim() || p.activities?.trim() || aiG0.activities,
               objectives: g.objectives?.trim() || p.objectives?.trim() || aiG0.objectives,
               targetGroup:
@@ -195,6 +213,7 @@ export const NhsoFundView: React.FC<NhsoFundViewProps> = ({
               kpi: g.kpi?.trim() || p.kpi?.trim() || aiG0.kpi,
               location: g.location?.trim() || p.location?.trim() || aiG0.location,
               duration: g.duration?.trim() || p.duration?.trim() || aiG0.duration,
+              budgetLines: syncedBudgetLines,
             };
           });
           enrichedActivities = enrichedGroups[0].activities;

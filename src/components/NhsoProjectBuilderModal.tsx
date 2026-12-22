@@ -230,7 +230,19 @@ export const NhsoProjectBuilderModal: React.FC<NhsoProjectBuilderModalProps> = (
       setPhone(initialProject.phone || '');
 
       if (initialProject.activityGroups && initialProject.activityGroups.length > 0) {
-        setActivityGroups(initialProject.activityGroups);
+        setActivityGroups(
+          initialProject.activityGroups.map((g) => {
+            const existingLineCat =
+              (g.budgetLines || [])
+                .map((l) => (l.activityCategory || '').trim())
+                .find(Boolean) || '';
+            const resolvedName = g.activityName?.trim() || existingLineCat || '';
+            return {
+              ...g,
+              activityName: resolvedName,
+            };
+          })
+        );
       } else {
         setActivityGroups([
           {
@@ -590,7 +602,11 @@ export const NhsoProjectBuilderModal: React.FC<NhsoProjectBuilderModalProps> = (
         const validExistingLines = (g.budgetLines || []).filter(
           (l) => Boolean(l.name?.trim()) || (l.total || 0) > 0
         );
-        const nextActName = g.activityName?.trim() ? g.activityName : smartGroup.activityName;
+        const existingLineCat =
+          validExistingLines.map((l) => (l.activityCategory || '').trim()).find(Boolean) || '';
+        const nextActName = g.activityName?.trim()
+          ? g.activityName
+          : existingLineCat || smartGroup.activityName;
         const nextActivities = g.activities?.trim() ? g.activities : smartGroup.activities;
         const nextObjectives = g.objectives?.trim() ? g.objectives : smartGroup.objectives;
         // Also upgrade targetGroup if it is blank OR if it has no numbers (e.g. just "ประชาชนในพื้นที่ตำบลบางเป้า")
@@ -601,8 +617,15 @@ export const NhsoProjectBuilderModal: React.FC<NhsoProjectBuilderModalProps> = (
         const nextKpi = g.kpi?.trim() ? g.kpi : smartGroup.kpi;
         const nextLocation = g.location?.trim() ? g.location : smartGroup.location;
         const nextDuration = g.duration?.trim() ? g.duration : smartGroup.duration;
-        const nextLines =
+        const rawNextLines =
           validExistingLines.length > 0 ? g.budgetLines : smartGroup.budgetLines;
+        const distinctLineCats = new Set(
+          (rawNextLines || []).map((l) => (l.activityCategory || '').trim()).filter(Boolean)
+        );
+        const nextLines =
+          nextActName && distinctLineCats.size <= 1
+            ? (rawNextLines || []).map((l) => ({ ...l, activityCategory: nextActName }))
+            : rawNextLines;
 
         if (!g.activityName?.trim()) filledCount++;
         if (!g.activities?.trim()) filledCount++;
@@ -721,6 +744,21 @@ export const NhsoProjectBuilderModal: React.FC<NhsoProjectBuilderModalProps> = (
     setActivityGroups((prev) =>
       prev.map((g) => {
         if (g.id !== groupId) return g;
+        if (field === 'activityName') {
+          const oldName = (g.activityName || '').trim();
+          const newName = String(value || '');
+          const distinctCats = new Set(
+            (g.budgetLines || []).map((l) => (l.activityCategory || '').trim()).filter(Boolean)
+          );
+          const syncedLines = (g.budgetLines || []).map((l) => {
+            const lineCat = (l.activityCategory || '').trim();
+            if (!lineCat || lineCat === oldName || distinctCats.size <= 1) {
+              return { ...l, activityCategory: newName };
+            }
+            return l;
+          });
+          return { ...g, activityName: newName, budgetLines: syncedLines };
+        }
         return { ...g, [field]: value };
       })
     );
@@ -889,10 +927,18 @@ export const NhsoProjectBuilderModal: React.FC<NhsoProjectBuilderModalProps> = (
       const validLines = (g.budgetLines || []).filter(
         (l) => Boolean(l.name?.trim()) || (l.total || 0) > 0
       );
-      const sub = validLines.reduce((s, l) => s + (l.total || 0), 0);
+      const actName = (g.activityName || '').trim();
+      const distinctCats = new Set(
+        validLines.map((l) => (l.activityCategory || '').trim()).filter(Boolean)
+      );
+      const syncedLines =
+        actName && distinctCats.size <= 1
+          ? validLines.map((l) => ({ ...l, activityCategory: actName }))
+          : validLines;
+      const sub = syncedLines.reduce((s, l) => s + (l.total || 0), 0);
       return {
         ...g,
-        budgetLines: validLines,
+        budgetLines: syncedLines,
         subtotal: sub,
       };
     });

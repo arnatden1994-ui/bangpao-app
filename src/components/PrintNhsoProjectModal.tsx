@@ -192,10 +192,11 @@ export const PrintNhsoProjectModal: React.FC<PrintNhsoProjectModalProps> = ({
   });
 
   // Flatten all table rows to calculate exact pagination (including intermediate H:L sub-headers)
+  const normalizeHeaderText = (s?: string) => (s || '').replace(/\s+/g, ' ').trim();
   const flattenedRows: FlattenedRow[] = [];
   activityGroups.forEach((group, gIdx) => {
     const lines = group.budgetLines;
-    let currentSubHeader = (group.activityName || '').trim();
+    let currentSubHeader = normalizeHeaderText(group.activityName);
     let groupRowStarted = false;
 
     if (group.showHeaderRow) {
@@ -213,8 +214,17 @@ export const PrintNhsoProjectModal: React.FC<PrintNhsoProjectModalProps> = ({
 
     if (lines.length > 0) {
       lines.forEach((line, lIdx) => {
-        const lineCat = (line.activityCategory || '').trim();
-        if (lineCat && lineCat !== currentSubHeader && lineCat !== (line.name || '').trim()) {
+        const lineCat = normalizeHeaderText(line.activityCategory);
+        const lineNameNorm = normalizeHeaderText(line.name);
+        // Prevent duplicate consecutive activity headers right under group.activityName
+        // (e.g., when group.activityName was edited or auto-filled differently from stale line.activityCategory)
+        const shouldEmitSubHeader =
+          Boolean(lineCat) &&
+          lineCat !== currentSubHeader &&
+          lineCat !== lineNameNorm &&
+          !(group.showHeaderRow && lIdx === 0);
+
+        if (shouldEmitSubHeader) {
           flattenedRows.push({
             id: `subgh_${group.id || gIdx}_${lIdx}`,
             type: 'activity_header',

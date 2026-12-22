@@ -465,17 +465,15 @@ export function generateSmartNhsoProjectDraft(
   ) {
     const hasAed =
       title.toLowerCase().includes('aed') || title.includes('กระตุกหัวใจ');
-    const act1Lines = buildStandardTrainingBudgetLines(
-      1,
-      hasAed
-        ? '1. กิจกรรมอบรมให้ความรู้และฝึกปฏิบัติการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR) และการใช้เครื่อง AED'
-        : '1. กิจกรรมอบรมให้ความรู้เรื่องการปฐมพยาบาลเบื้องต้นและการช่วยฟื้นคืนชีพ (CPR)',
-      params
-    );
+    const act1Name = hasAed
+      ? '1. กิจกรรมอบรมให้ความรู้เรื่องการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR) และการใช้เครื่อง AED'
+      : '1. กิจกรรมอบรมให้ความรู้เรื่องการปฐมพยาบาลเบื้องต้นและการช่วยฟื้นคืนชีพ (CPR)';
+    const act2Name = '2. กิจกรรมฐานการเรียนรู้และฝึกปฏิบัติทักษะช่วยชีวิต';
+    const act1Lines = buildStandardTrainingBudgetLines(1, act1Name, params);
     const act2Lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_cpr_2_1_${Date.now()}`,
-        activityCategory: '2. กิจกรรมฐานการเรียนรู้และฝึกปฏิบัติ',
+        activityCategory: act2Name,
         name: '2.1) ค่าจัดทำใบประกาศนียบัตรสำหรับผู้ผ่านการฝึกปฏิบัติ',
         quantity: pCount,
         unit: 'ใบ',
@@ -484,7 +482,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_cpr_2_2_${Date.now() + 1}`,
-        activityCategory: '2. กิจกรรมฐานการเรียนรู้และฝึกปฏิบัติ',
+        activityCategory: act2Name,
         name: hasAed
           ? '2.2) ค่าวัสดุ/อุปกรณ์ประจำฐานฝึกปฏิบัติ 3 ฐาน (ฐานประเมินผู้ป่วยฉุกเฉิน 1669 / ฐานฝึกปั๊มหัวใจ CPR กับหุ่นจำลอง / ฐานฝึกใช้เครื่องกระตุกหัวใจไฟฟ้าอัตโนมัติ AED)'
           : '2.2) ค่าวัสดุ/อุปกรณ์ประจำฐานการเรียนรู้ 3 ฐาน (ฐานยาสามัญ / ฐานทำแผลห้ามเลือด / ฐานฝึกปฏิบัติ CPR)',
@@ -496,14 +494,12 @@ export function generateSmartNhsoProjectDraft(
     ];
     const group1: NhsoActivityGroup = {
       id: `act_ai_1_${Date.now()}`,
-      activityName: hasAed
-        ? '1. กิจกรรมอบรมให้ความรู้เรื่องการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR) และการใช้เครื่อง AED'
-        : '1. กิจกรรมอบรมให้ความรู้เรื่องการปฐมพยาบาลเบื้องต้นและการช่วยฟื้นคืนชีพ (CPR)',
+      activityName: act1Name,
       activities: hasAed
         ? '1. อบรมให้ความรู้ภาคทฤษฎี เรื่องหลักการประเมินผู้ป่วยหมดสติ หยุดหายใจ หรือหัวใจหยุดเต้นเฉียบพลัน การแจ้งเหตุฉุกเฉินสายด่วน 1669 และห่วงโซ่การรอดชีวิต (Chain of Survival)\n2. สาธิตและฝึกปฏิบัติการกดหน้าอกช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR) ร่วมกับการใช้เครื่องกระตุกหัวใจด้วยไฟฟ้าชนิดอัตโนมัติ (AED) และการช่วยเหลือผู้สำลักอาหารอุดกั้นทางเดินหายใจ (Choking)\n3. ประเมินความรู้และทักษะการปฏิบัติก่อนและหลังการอบรม'
         : '1. จัดกิจกรรมอบรมให้ความรู้ภาคทฤษฎี เรื่องการปฐมพยาบาลเบื้องต้น การประเมินผู้ป่วยฉุกเฉิน การแจ้งเหตุสายด่วน 1669 และการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR)\n2. สาธิตวิธีการทำแผล การห้ามเลือด การช่วยเหลือผู้สำลักอุดกั้นทางเดินหายใจ และการกดหน้าอกทำ CPR อย่างถูกวิธี',
       objectives: hasAed
-        ? '1. เพื่อให้ผู้เข้ารับการอบรมมีความรู้ ความเข้าใจ และมีทักษะในการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR) ได้อย่างถูกต้องตามหลักวิชาการ\n2. เพื่อให้ผู้เข้ารับการอบรมสามารถปฏิบัติการช่วยฟื้นคืนชีพและใช้งานเครื่องกระตุกหัวใจด้วยไฟฟ้าชนิดอัตโนมัติ (AED) ในการช่วยเหลือผู้ป่วยฉุกเฉินได้อย่างปลอดภัยและทันท่วงที\n3. เพื่อเพิ่มโอกาสการรอดชีวิตและลดอัตราการเสียชีวิตหรือพิการของผู้ป่วยภาวะหัวใจหยุดเต้นเฉียบพลันในชุมชน قبلถึงโรงพยาบาล'
+        ? '1. เพื่อให้ผู้เข้ารับการอบรมมีความรู้ ความเข้าใจ และมีทักษะในการช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR) ได้อย่างถูกต้องตามหลักวิชาการ\n2. เพื่อให้ผู้เข้ารับการอบรมสามารถปฏิบัติการช่วยฟื้นคืนชีพและใช้งานเครื่องกระตุกหัวใจด้วยไฟฟ้าชนิดอัตโนมัติ (AED) ในการช่วยเหลือผู้ป่วยฉุกเฉินได้อย่างปลอดภัยและทันท่วงที\n3. เพื่อเพิ่มโอกาสการรอดชีวิตและลดอัตราการเสียชีวิตหรือพิการของผู้ป่วยภาวะหัวใจหยุดเต้นเฉียบพลันในชุมชนก่อนถึงโรงพยาบาล'
         : '1. เพื่อให้ผู้เข้ารับการอบรมมีความรู้ความเข้าใจเรื่องการปฐมพยาบาลเบื้องต้น การใช้ยาสามัญประจำบ้าน และการช่วยฟื้นคืนชีพ (CPR)\n2. เพื่อให้ผู้เข้ารับการอบรมทราบขั้นตอนการแจ้งเหตุฉุกเฉิน 1669 และการช่วยเหลือผู้ป่วยเบื้องต้นอย่างปลอดภัย',
       targetGroup: `1. ประชาชน/แกนนำสุขภาพ/กลุ่มเป้าหมายในพื้นที่ตำบลบางเป้า จำนวน ${pCount} คน\n2. เจ้าหน้าที่และผู้สังเกตการณ์ จำนวน ${obsCount} คน\n3. วิทยากรผู้เชี่ยวชาญ จำนวน ${spkCount} คน\nรวมทั้งสิ้น ${totalPeople} คน`,
       targetParticipants: pCount,
@@ -517,7 +513,7 @@ export function generateSmartNhsoProjectDraft(
     };
     const group2: NhsoActivityGroup = {
       id: `act_ai_2_${Date.now() + 10}`,
-      activityName: '2. กิจกรรมฐานการเรียนรู้และฝึกปฏิบัติทักษะช่วยชีวิต',
+      activityName: act2Name,
       activities: hasAed
         ? '2. กิจกรรมฝึกทักษะปฏิบัติจริงผ่านฐานการเรียนรู้ 3 ฐาน:\n- ฐานที่ 1 การประเมินสถานการณ์ผู้ป่วยหมดสติ การเปิดทางเดินหายใจ และการโทรแจ้งสายด่วนกู้ชีพ 1669\n- ฐานที่ 2 การฝึกปฏิบัติกดหน้าอกช่วยฟื้นคืนชีพขั้นพื้นฐาน (Hands-Only CPR) กับหุ่นจำลอง\n- ฐานที่ 3 การฝึกปฏิบัติใช้เครื่องกระตุกหัวใจด้วยไฟฟ้าชนิดอัตโนมัติ (AED) และการช่วยเหลือผู้สำลักอาหาร'
         : '2. กิจกรรมฝึกทักษะปฏิบัติผ่านฐานการเรียนรู้ 3 ฐาน:\n- ฐานที่ 1 ฐานยาสามัญประจำบ้านและอุปกรณ์ปฐมพยาบาล\n- ฐานที่ 2 ฐานการห้ามเลือดและการทำแผลอย่างถูกวิธี\n- ฐานที่ 3 ฐานการฝึกปฏิบัติช่วยฟื้นคืนชีพขั้นพื้นฐาน (CPR)',
@@ -560,11 +556,13 @@ export function generateSmartNhsoProjectDraft(
     title.includes('ฟัน') ||
     title.includes('ช่องปาก')
   ) {
-    const act1Lines = buildStandardTrainingBudgetLines(1, '1. กิจกรรมอบรมให้ความรู้', params);
+    const act1Name = '1. กิจกรรมอบรมให้ความรู้เรื่องการดูแลสุขภาพช่องปากและฟัน';
+    const act2Name = '2. กิจกรรมฝึกปฏิบัติการแปรงฟันและติดตามตรวจสุขภาพช่องปาก';
+    const act1Lines = buildStandardTrainingBudgetLines(1, act1Name, params);
     const act2Lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_dent_2_1_${Date.now()}`,
-        activityCategory: '2. กิจกรรมฝึกปฏิบัติการแปรงฟันและตรวจสุขภาพช่องปาก',
+        activityCategory: act2Name,
         name: '2.1) ค่าชุดปฏิบัติการสาธิตการแปรงฟัน (แปรงสีฟัน + ยาสีฟันผสมฟลูออไรด์ + แก้วน้ำ)',
         quantity: pCount,
         unit: 'ชุด',
@@ -573,7 +571,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_dent_2_2_${Date.now() + 1}`,
-        activityCategory: '2. กิจกรรมฝึกปฏิบัติการแปรงฟันและตรวจสุขภาพช่องปาก',
+        activityCategory: act2Name,
         name: '2.2) ค่าโมเดลฟันสาธิตและแผ่นป้ายแสดงขั้นตอนการแปรงฟัน',
         quantity: 1,
         unit: 'ชุด',
@@ -582,7 +580,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_dent_2_3_${Date.now() + 2}`,
-        activityCategory: '2. กิจกรรมฝึกปฏิบัติการแปรงฟันและตรวจสุขภาพช่องปาก',
+        activityCategory: act2Name,
         name: '2.3) ค่าจัดทำแบบบันทึกการแปรงฟันและใบประกาศนียบัตร',
         quantity: pCount,
         unit: 'ชุด',
@@ -592,7 +590,7 @@ export function generateSmartNhsoProjectDraft(
     ];
     const group1: NhsoActivityGroup = {
       id: `act_ai_1_${Date.now()}`,
-      activityName: '1. กิจกรรมอบรมให้ความรู้เรื่องการดูแลสุขภาพช่องปากและฟัน',
+      activityName: act1Name,
       activities:
         '1. จัดอบรมให้ความรู้เรื่องความสำคัญของฟันน้ำนมและฟันแท้ โรคฟันผุ เหงือกอักเสบ การเลือกรับประทานอาหารที่มีประโยชน์ต่อฟัน และการแปรงฟันอย่างถูกวิธีตามหลัก 2-2-2',
       objectives:
@@ -654,7 +652,7 @@ export function generateSmartNhsoProjectDraft(
     const lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_diaper_1_${Date.now()}`,
-        activityCategory: '1. กิจกรรมสนับสนุนผ้าอ้อมผู้ใหญ่',
+        activityCategory: '1. กิจกรรมสำรวจคัดกรองและสนับสนุนผ้าอ้อมผู้ใหญ่',
         name: `ค่าจัดซื้อผ้าอ้อมผู้ใหญ่ สำหรับกลุ่มเป้าหมาย ${pCount} คนๆ ละ ${piecesPerDay} ชิ้น/วัน จำนวน ${days} วัน ราคาชิ้นละ ${diaperRate.toFixed(2)} บาท`,
         quantity: totalPieces,
         unit: 'ชิ้น',
@@ -708,11 +706,13 @@ export function generateSmartNhsoProjectDraft(
     title.includes('ซึมเศร้า') ||
     title.includes('สุขภาพจิต')
   ) {
-    const act1Lines = buildStandardTrainingBudgetLines(1, '1. กิจกรรมอบรมให้ความรู้', params);
+    const act1Name = '1. กิจกรรมอบรมให้ความรู้เรื่องการดูแลสุขภาพผู้สูงวัย';
+    const act2Name = '2. กิจกรรมฝึกบริหารสมองและติดตามประเมินผล';
+    const act1Lines = buildStandardTrainingBudgetLines(1, act1Name, params);
     const act2Lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_eld_2_1_${Date.now()}`,
-        activityCategory: '2. กิจกรรมฝึกบริหารสมองและติดตามสุขภาพผู้สูงอายุ',
+        activityCategory: act2Name,
         name: `2.1) ค่าอาหารว่างและเครื่องดื่ม จำนวน ${pCount + obsCount} คน จำนวน 2 ครั้ง`,
         quantity: (pCount + obsCount) * 2,
         unit: 'ชุด',
@@ -721,7 +721,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_eld_2_2_${Date.now() + 1}`,
-        activityCategory: '2. กิจกรรมฝึกบริหารสมองและติดตามสุขภาพผู้สูงอายุ',
+        activityCategory: act2Name,
         name: '2.2) ค่าวัสดุอุปกรณ์ในการจัดกิจกรรมฝึกบริหารสมองและส่งเสริมสุขภาพผู้สูงอายุ',
         quantity: 1,
         unit: 'ชุด',
@@ -731,7 +731,7 @@ export function generateSmartNhsoProjectDraft(
     ];
     const group1: NhsoActivityGroup = {
       id: `act_ai_1_${Date.now()}`,
-      activityName: '1. กิจกรรมอบรมให้ความรู้เรื่องการดูแลสุขภาพผู้สูงวัย',
+      activityName: act1Name,
       activities:
         '1. กิจกรรมคัดกรองสุขภาพเบื้องต้นและประเมินภาวะสุขภาพจิต/ความเสี่ยงภาวะซึมเศร้า (2Q Plus) ในผู้สูงอายุ\n2. กิจกรรมอบรมให้ความรู้เรื่องการดูแลสุขภาพผู้สูงวัยให้ห่างไกลโรค โภชนาการ การป้องกันการพลัดตกหกล้ม และการจัดการความเครียด',
       objectives:
@@ -893,11 +893,13 @@ export function generateSmartNhsoProjectDraft(
     title.includes('โรคระบาด') ||
     title.includes('เฝ้าระวัง')
   ) {
-    const act1Lines = buildStandardTrainingBudgetLines(1, '1. กิจกรรมอบรมเชิงปฏิบัติการเฝ้าระวังและควบคุมโรค', params);
+    const act1Name = '1. กิจกรรมอบรมเชิงปฏิบัติการเฝ้าระวังและป้องกันโรคติดต่อ';
+    const act2Name = '2. กิจกรรมลงพื้นที่รณรงค์สำรวจและควบคุมแหล่งเพาะพันธุ์โรค';
+    const act1Lines = buildStandardTrainingBudgetLines(1, act1Name, params);
     const act2Lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_epi_2_1_${Date.now()}`,
-        activityCategory: '2. กิจกรรมลงพื้นที่รณรงค์สำรวจและทำลายแหล่งเพาะพันธุ์เชื้อโรค',
+        activityCategory: act2Name,
         name: `2.1) ค่าอาหารว่างและเครื่องดื่มสำหรับผู้ร่วมรณรงค์ลงพื้นที่ (${pCount + obsCount} คน x 1 มื้อ)`,
         quantity: pCount + obsCount,
         unit: 'ชุด',
@@ -906,7 +908,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_epi_2_2_${Date.now() + 1}`,
-        activityCategory: '2. กิจกรรมลงพื้นที่รณรงค์สำรวจและทำลายแหล่งเพาะพันธุ์เชื้อโรค',
+        activityCategory: act2Name,
         name: '2.2) ค่าวัสดุอุปกรณ์และสื่อรณรงค์สำรวจลูกน้ำยุงลาย/ป้องกันโรคติดต่อในชุมชน',
         quantity: 1,
         unit: 'ชุด',
@@ -916,7 +918,7 @@ export function generateSmartNhsoProjectDraft(
     ];
     const group1: NhsoActivityGroup = {
       id: `act_ai_1_${Date.now()}`,
-      activityName: '1. กิจกรรมอบรมเชิงปฏิบัติการเฝ้าระวังและป้องกันโรคติดต่อ',
+      activityName: act1Name,
       activities:
         '1. ชี้แจงสถานการณ์การระบาดของโรคติดต่อในพื้นที่ และอบรมให้ความรู้เรื่องโรคติดต่อที่สำคัญ (เช่น โรคไข้เลือดออก โรคไข้หวัดใหญ่ โรคอุจจาระร่วง โรคมือเท้าปาก และโรคฉี่หนู)\n2. แบ่งกลุ่มเรียนรู้ขั้นตอนการเฝ้าระวังและควบคุมป้องกันโรคติดต่อในระดับครัวเรือนและชุมชน',
       objectives:
@@ -973,11 +975,13 @@ export function generateSmartNhsoProjectDraft(
     title.includes('ฟุตบอล') ||
     title.includes('แอโรบิค')
   ) {
-    const act1Lines = buildStandardTrainingBudgetLines(1, '1. กิจกรรมฝึกอบรมให้ความรู้', params);
+    const act1Name = '1. กิจกรรมอบรมให้ความรู้เรื่องหลักการออกกำลังกายเพื่อสุขภาพ';
+    const act2Name = '2. กิจกรรมฝึกปฏิบัติทักษะการออกกำลังกายและติดตามผล';
+    const act1Lines = buildStandardTrainingBudgetLines(1, act1Name, params);
     const act2Lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_sport_2_1_${Date.now()}`,
-        activityCategory: '2. กิจกรรมฝึกทักษะปฏิบัติการออกกำลังกาย',
+        activityCategory: act2Name,
         name: '2.1) ค่าตอบแทนวิทยากรฝึกปฏิบัติการออกกำลังกาย (10 วัน x วันละ 2 ชม. x 300 บ.)',
         quantity: 20,
         unit: 'ชั่วโมง',
@@ -986,7 +990,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_sport_2_2_${Date.now() + 1}`,
-        activityCategory: '2. กิจกรรมฝึกทักษะปฏิบัติการออกกำลังกาย',
+        activityCategory: act2Name,
         name: `2.2) ค่าวัสดุอุปกรณ์สำหรับการฝึกปฏิบัติ (${topicCore})`,
         quantity: 1,
         unit: 'ชุด',
@@ -996,7 +1000,7 @@ export function generateSmartNhsoProjectDraft(
     ];
     const group1: NhsoActivityGroup = {
       id: `act_ai_1_${Date.now()}`,
-      activityName: '1. กิจกรรมอบรมให้ความรู้เรื่องหลักการออกกำลังกายเพื่อสุขภาพ',
+      activityName: act1Name,
       activities: `1. จัดกิจกรรมอบรมให้ความรู้เรื่องหลักการออกกำลังกายเพื่อสุขภาพที่ถูกวิธี การอบอุ่นร่างกาย การยืดเหยียดกล้ามเนื้อ และการป้องกันการบาดเจ็บ (${topicCore})`,
       objectives:
         '1. เพื่อส่งเสริมให้กลุ่มเป้าหมายมีความรู้ความเข้าใจในการออกกำลังกายเพื่อสุขภาพอย่างถูกวิธีและปลอดภัย',
@@ -1209,14 +1213,11 @@ export function generateSmartNhsoProjectDraft(
     title.includes('วัยรุ่น') ||
     title.includes('เพศศึกษา')
   ) {
-    const act1Lines = buildStandardTrainingBudgetLines(
-      1,
-      '1. กิจกรรมอบรมให้ความรู้และสร้างภูมิคุ้มกันในเด็กและเยาวชน',
-      params
-    );
+    const act1Name = '1. กิจกรรมอบรมให้ความรู้และสร้างภูมิคุ้มกันทางสุขภาพในเด็กและเยาวชน';
+    const act1Lines = buildStandardTrainingBudgetLines(1, act1Name, params);
     const group1: NhsoActivityGroup = {
       id: `act_ai_1_${Date.now()}`,
-      activityName: '1. กิจกรรมอบรมให้ความรู้และสร้างภูมิคุ้มกันทางสุขภาพในเด็กและเยาวชน',
+      activityName: act1Name,
       activities: `1. จัดอบรมให้ความรู้เรื่องพิษภัยและอันตรายของบุหรี่ บุหรี่ไฟฟ้า สุรา สารเสพติด และการสร้างทักษะชีวิต (${topicCore})\n2. กิจกรรมแบ่งกลุ่มระดมสมอง สร้างแกนนำเยาวชนรณรงค์สถานศึกษาและชุมชนปลอดบุหรี่ไฟฟ้าและสิ่งเสพติด\n3. ประเมินผลความรู้และทัศนคติก่อน-หลังการอบรม`,
       objectives: `1. เพื่อให้เด็กและเยาวชนมีความรู้เท่าทันพิษภัยของบุหรี่ไฟฟ้า สารเสพติด และพฤติกรรมเสี่ยงทางสุขภาพ\n2. เพื่อสร้างภูมิคุ้มกันและทักษะการปฏิเสธสิ่งเสพติดในกลุ่มเด็กและเยาวชนตำบลบางเป้า\n3. เพื่อสร้างเครือข่ายแกนนำเยาวชนในการเฝ้าระวังและรณรงค์ส่งเสริมสุขภาพในโรงเรียนและชุมชน`,
       targetGroup: `1. เด็กและเยาวชนกลุ่มเป้าหมาย จำนวน ${pCount} คน\n2. ครู/แกนนำชุมชน/เจ้าหน้าที่ผู้สังเกตการณ์ จำนวน ${obsCount} คน\nรวม ${pCount + obsCount} คน`,
@@ -1240,10 +1241,11 @@ export function generateSmartNhsoProjectDraft(
   }
 
   // 13. GENERAL / CUSTOM TOPIC (รองรับทุกชื่อโครงการที่พิมพ์เข้ามาใหม่โดยอัตโนมัติ)
-  const generalLines = buildStandardTrainingBudgetLines(1, '1. กิจกรรมอบรมให้ความรู้และสร้างเสริมสุขภาพ', params);
+  const generalAct1Name = '1. กิจกรรมอบรมให้ความรู้และพัฒนาทักษะการดูแลสุขภาพ';
+  const generalLines = buildStandardTrainingBudgetLines(1, generalAct1Name, params);
   const group1: NhsoActivityGroup = {
     id: `act_ai_1_${Date.now()}`,
-    activityName: '1. กิจกรรมอบรมให้ความรู้และพัฒนาทักษะการดูแลสุขภาพ',
+    activityName: generalAct1Name,
     activities: `1. จัดอบรมให้ความรู้และสร้างความเข้าใจเกี่ยวกับ${topicCore} แก่กลุ่มเป้าหมาย จำนวน ${pCount} คน\n2. กิจกรรมแบ่งกลุ่มฝึกปฏิบัติ / แลกเปลี่ยนเรียนรู้แนวทางการดูแลสุขภาพและการป้องกันโรคในชุมชน\n3. ประเมินผลความรู้ก่อนและหลังการอบรม (Pre-test / Post-test)`,
     objectives: `1. เพื่อให้กลุ่มเป้าหมาย จำนวน ${pCount} คน มีความรู้และความเข้าใจที่ถูกต้องเกี่ยวกับ${topicCore}\n2. เพื่อพัฒนาทักษะให้กลุ่มเป้าหมายสามารถนำความรู้เรื่อง${topicCore} ไปปฏิบัติในการดูแลสุขภาพตนเองและครอบครัวได้อย่างเหมาะสม\n3. เพื่อสร้างการมีส่วนร่วมของแกนนำและชุมชนในการป้องกันความเสี่ยงด้านสุขภาพและสร้างเสริมสุขภาวะที่ดีอย่างยั่งยืน`,
     targetGroup: `1. ประชาชน/กลุ่มเป้าหมายที่เข้าร่วมโครงการ จำนวน ${pCount} คน\n2. แกนนำสุขภาพและเจ้าหน้าที่ผู้สังเกตการณ์ จำนวน ${obsCount} คน\n3. วิทยากร จำนวน ${spkCount} คน\nรวมทั้งสิ้น ${totalPeople} คน`,
@@ -1304,10 +1306,11 @@ export function generateSmartNhsoProjectDraft(
   }
 
   if (params.activityCountMode === 'three') {
+    const generalAct3Name = '3. กิจกรรมเวทีแลกเปลี่ยนเรียนรู้ ถอดบทเรียน และสรุปผลโครงการ';
     const act3Lines: NhsoFundBudgetLine[] = [
       {
         id: `ai_gen3_1_${Date.now() + 30}`,
-        activityCategory: '3. กิจกรรมเวทีแลกเปลี่ยนเรียนรู้และสรุปผลโครงการ',
+        activityCategory: generalAct3Name,
         name: `3.1) ค่าอาหารว่างและเครื่องดื่มสำหรับการประชุมสรุปผลและถอดบทเรียน (${obsCount + 10} คน x 1 มื้อ)`,
         quantity: obsCount + 10,
         unit: 'ชุด',
@@ -1316,7 +1319,7 @@ export function generateSmartNhsoProjectDraft(
       },
       {
         id: `ai_gen3_2_${Date.now() + 31}`,
-        activityCategory: '3. กิจกรรมเวทีแลกเปลี่ยนเรียนรู้และสรุปผลโครงการ',
+        activityCategory: generalAct3Name,
         name: '3.2) ค่าจัดทำรูปเล่มรายงานสรุปผลการดำเนินงานและเอกสารเผยแพร่',
         quantity: 1,
         unit: 'ชุด',
@@ -1326,7 +1329,7 @@ export function generateSmartNhsoProjectDraft(
     ];
     groups.push({
       id: `act_ai_3_${Date.now() + 40}`,
-      activityName: '3. กิจกรรมเวทีแลกเปลี่ยนเรียนรู้ ถอดบทเรียน และสรุปผลโครงการ',
+      activityName: generalAct3Name,
       activities: `1. จัดประชุมคณะทำงานและแกนนำสุขภาพเพื่อสรุปผลการดำเนินงานเรื่อง${topicCore}\n2. ถอดบทเรียนปัญหาอุปสรรคและแนวทางพัฒนาต่อยอดในปีถัดไป พร้อมจัดทำรายงานส่งกองทุนหลักประกันสุขภาพเทศบาลตำบลบางเป้า`,
       objectives: `1. เพื่อสรุปและประเมินผลสัมฤทธิ์ของการดำเนินโครงการเปรียบเทียบกับตัวชี้วัดที่กำหนดไว้\n2. เพื่อถอดบทเรียนและคืนข้อมูลสุขภาพให้แก่ชุมชนและภาคีเครือข่ายในตำบลบางเป้า`,
       targetGroup: `1. ตัวแทนกลุ่มเป้าหมายและแกนนำสุขภาพ จำนวน 10 คน\n2. เจ้าหน้าที่ผู้รับผิดชอบโครงการ จำนวน ${obsCount} คน\nรวมทั้งสิ้น ${obsCount + 10} คน`,
@@ -1611,21 +1614,23 @@ export function generateSmartContextActivityGroup(
     baseDraft.activityGroups[baseDraft.activityGroups.length - 1] ||
     baseDraft.activityGroups[0];
 
+  const resolvedFinalActName = rawActName
+    ? rawActName.match(/^\d+\./)
+      ? rawActName
+      : `${actNo}. ${rawActName}`
+    : matched.activityName.replace(/^\d+\./, `${actNo}.`);
+
   const numberedLines = (matched.budgetLines || []).map((l, idx) => ({
     ...l,
     id: `ai_ctx_${actNo}_${idx}_${Date.now()}`,
-    activityCategory: rawActName || matched.activityName,
+    activityCategory: resolvedFinalActName,
     name: l.name.replace(/^\d+\.\d+\)/, `${actNo}.${idx + 1})`),
   }));
 
   return {
     ...matched,
     id: `act_ctx_${actNo}_${Date.now()}`,
-    activityName: rawActName
-      ? rawActName.match(/^\d+\./)
-        ? rawActName
-        : `${actNo}. ${rawActName}`
-      : matched.activityName.replace(/^\d+\./, `${actNo}.`),
+    activityName: resolvedFinalActName,
     budgetLines: numberedLines,
     subtotal: numberedLines.reduce((s, l) => s + l.total, 0),
   };
